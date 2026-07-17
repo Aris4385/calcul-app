@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculus — Progression</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="manifest" href="manifest.json" />
+<meta name="theme-color" content="#1f4e79" />
+</head>
+<body class="accueil">
+
+  <div class="enveloppe">
+
+    <div class="barre-haut">
+      <a href="accueil.html" class="bouton-retour">← Accueil</a>
+      <span class="badge-niveau" id="badge-niveau-progression">Niveau –</span>
+    </div>
+
+    <p class="section-titre" style="margin-top:6px;">Progression</p>
+
+    <div class="onglets-jeux" id="onglets-jeux"></div>
+
+    <div class="grille-stats-detail" id="grille-stats-detail"></div>
+
+    <div class="carte-graphique">
+      <div id="zone-canvas" style="display:none;">
+        <canvas id="graphique-progression"></canvas>
+      </div>
+      <p class="message-vide" id="message-vide" style="display:none;">
+        Aucune partie jouée pour ce jeu pour l'instant.
+      </p>
+    </div>
+
+  </div>
+
+  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+  <script src="js/core/supabase-config.js"></script>
+  <script src="js/core/auth.js"></script>
+  <script src="js/ui/progression.js"></script>
+  <script src="js/core/pwa.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,757 @@
+/* ==========================================================
+   CALCULUS — Entraînement mental
+   Direction : carnet technique / plan d'ingénieur
+   ========================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap');
+
+:root {
+  /* Couleurs */
+  --bleu-plan: #1f4e79;
+  --bleu-plan-fonce: #163a5c;
+  --orange-mesure: #c1652d;
+  --orange-mesure-fonce: #a04f21;
+  --papier: #edf1f2;
+  --surface: #ffffff;
+  --trait-grille: #c9d3d8;
+  --texte: #1b2630;
+  --texte-att: #5b6b76;
+  --erreur: #b3261e;
+  --succes: #1e6b3c;
+
+  /* Typo */
+  --police-tech: 'IBM Plex Mono', monospace;
+  --police-corps: 'IBM Plex Sans', sans-serif;
+
+  /* Rythme */
+  --rayon: 4px;
+  --ombre: 0 2px 10px rgba(22, 58, 92, 0.10);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+}
+
+body {
+  font-family: var(--police-corps);
+  color: var(--texte);
+  font-size: 21px;
+  line-height: 1.5;
+  background-color: var(--papier);
+  /* papier quadrillé, discret */
+  background-image:
+    linear-gradient(var(--trait-grille) 1px, transparent 1px),
+    linear-gradient(90deg, var(--trait-grille) 1px, transparent 1px);
+  background-size: 28px 28px;
+  background-position: -1px -1px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.page {
+  width: 100%;
+  max-width: 420px;
+}
+
+/* Carte façon feuille de plan technique, avec repères d'angle */
+.carte {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--trait-grille);
+  border-radius: var(--rayon);
+  box-shadow: var(--ombre);
+  padding: 36px 28px 28px;
+}
+
+.carte::before,
+.carte::after,
+.repere-bd,
+.repere-bg {
+  content: "";
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--bleu-plan);
+  opacity: 0.55;
+}
+.carte::before { top: -1px; left: -1px; border-right: none; border-bottom: none; }
+.carte::after  { top: -1px; right: -1px; border-left: none; border-bottom: none; }
+.repere-bg     { bottom: -1px; left: -1px; border-right: none; border-top: none; }
+.repere-bd     { bottom: -1px; right: -1px; border-left: none; border-top: none; }
+
+.entete {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.entete .eyebrow {
+  font-family: var(--police-tech);
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  color: var(--orange-mesure-fonce);
+  text-transform: uppercase;
+  margin: 0 0 6px;
+}
+
+.entete h1 {
+  font-family: var(--police-tech);
+  font-size: 34px;
+  font-weight: 600;
+  color: var(--bleu-plan-fonce);
+  margin: 0;
+  letter-spacing: 0.01em;
+}
+
+.entete p {
+  color: var(--texte-att);
+  font-size: 16px;
+  margin: 8px 0 0;
+}
+
+/* Champs */
+label {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--texte-att);
+  margin-bottom: 8px;
+}
+
+input[type="text"] {
+  width: 100%;
+  font-family: var(--police-corps);
+  font-size: 23px;
+  padding: 14px 16px;
+  border: 2px solid var(--trait-grille);
+  border-radius: var(--rayon);
+  color: var(--texte);
+  background: var(--papier);
+  margin-bottom: 24px;
+}
+
+input[type="text"]:focus {
+  outline: 3px solid var(--bleu-plan);
+  outline-offset: 1px;
+  border-color: var(--bleu-plan);
+}
+
+/* Affichage du PIN — style écran digital */
+.affichage-pin {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin: 4px 0 24px;
+}
+
+.chiffre-pin {
+  width: 44px;
+  height: 54px;
+  border: 2px solid var(--bleu-plan);
+  border-radius: var(--rayon);
+  background: var(--bleu-plan-fonce);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--police-tech);
+  font-size: 26px;
+  font-weight: 600;
+  color: transparent;
+  transition: background 0.15s ease;
+}
+
+.chiffre-pin.rempli {
+  color: #eaf1f7;
+}
+
+.chiffre-pin.vide {
+  background: var(--papier);
+  border-color: var(--trait-grille);
+}
+
+/* Clavier numérique façon calculatrice */
+.clavier {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.touche {
+  font-family: var(--police-tech);
+  font-size: 24px;
+  font-weight: 600;
+  padding: 18px 0;
+  border: 2px solid var(--bleu-plan);
+  border-radius: var(--rayon);
+  background: var(--surface);
+  color: var(--bleu-plan-fonce);
+  cursor: pointer;
+  transition: transform 0.05s ease, background 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.touche:active {
+  transform: scale(0.96);
+  background: var(--papier);
+}
+
+.touche:focus-visible {
+  outline: 3px solid var(--orange-mesure);
+  outline-offset: 2px;
+}
+
+.touche.speciale {
+  font-family: var(--police-corps);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--texte-att);
+  border-color: var(--trait-grille);
+}
+
+/* Bouton principal */
+.bouton-principal {
+  width: 100%;
+  font-family: var(--police-corps);
+  font-size: 18px;
+  font-weight: 600;
+  padding: 16px;
+  margin-top: 16px;
+  border: none;
+  border-radius: var(--rayon);
+  background: var(--orange-mesure);
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.bouton-principal:hover { background: var(--orange-mesure-fonce); }
+.bouton-principal:disabled { background: var(--trait-grille); cursor: not-allowed; }
+
+/* Lien secondaire */
+.lien-secondaire {
+  display: block;
+  text-align: center;
+  margin-top: 20px;
+  font-size: 15px;
+  color: var(--bleu-plan);
+  text-decoration: none;
+  font-weight: 600;
+}
+.lien-secondaire:hover { text-decoration: underline; }
+
+/* Message d'état (erreur / succès) */
+.message {
+  font-size: 15px;
+  padding: 10px 14px;
+  border-radius: var(--rayon);
+  margin-bottom: 20px;
+  display: none;
+}
+.message.visible { display: block; }
+.message.erreur { background: #fbeceb; color: var(--erreur); border: 1px solid #e6b3ae; }
+.message.succes { background: #eaf6ee; color: var(--succes); border: 1px solid #a9d8b8; }
+
+/* Repère de mesure décoratif en pied de carte */
+.reglette {
+  display: flex;
+  justify-content: center;
+  gap: 3px;
+  margin-top: 28px;
+  opacity: 0.45;
+}
+.reglette span {
+  width: 1px;
+  height: 8px;
+  background: var(--bleu-plan);
+}
+.reglette span:nth-child(5n) { height: 14px; }
+
+/* ==========================================================
+   Écran d'accueil
+   ========================================================== */
+
+body.accueil {
+  align-items: flex-start;
+  padding: 0;
+  display: block;
+}
+
+.enveloppe {
+  max-width: 620px;
+  margin: 0 auto;
+  padding: 20px 20px 40px;
+}
+
+.barre-haut {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 4px 22px;
+}
+
+.barre-haut .marque {
+  font-family: var(--police-tech);
+  font-weight: 600;
+  font-size: 20px;
+  color: var(--bleu-plan-fonce);
+}
+
+.barre-haut .marque span {
+  color: var(--orange-mesure-fonce);
+}
+
+.bouton-deconnexion {
+  font-family: var(--police-corps);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--texte-att);
+  background: transparent;
+  border: 1px solid var(--trait-grille);
+  border-radius: var(--rayon);
+  padding: 8px 14px;
+  cursor: pointer;
+}
+.bouton-deconnexion:hover { border-color: var(--bleu-plan); color: var(--bleu-plan); }
+
+.salutation {
+  font-size: 25px;
+  font-weight: 600;
+  color: var(--texte);
+  margin: 0 0 4px;
+}
+
+.salutation .date-jour {
+  display: block;
+  font-family: var(--police-tech);
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--texte-att);
+  margin-top: 4px;
+  text-transform: capitalize;
+}
+
+/* Bandeau résumé façon relevé de mesures */
+.resume {
+  background: var(--bleu-plan-fonce);
+  border-radius: var(--rayon);
+  padding: 22px 20px;
+  margin: 20px 0 28px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  box-shadow: var(--ombre);
+}
+
+.resume .stat {
+  text-align: center;
+}
+
+.resume .stat .valeur {
+  font-family: var(--police-tech);
+  font-size: 26px;
+  font-weight: 600;
+  color: #ffffff;
+  display: block;
+}
+
+.resume .stat .etiquette {
+  font-size: 12px;
+  color: #a9c2d6;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  display: block;
+  margin-top: 4px;
+}
+
+.section-titre {
+  font-family: var(--police-tech);
+  font-size: 14px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--texte-att);
+  margin: 0 4px 12px;
+}
+
+.grille-jeux {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+.carte-jeu {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: var(--surface);
+  border: 1px solid var(--trait-grille);
+  border-left: 4px solid var(--bleu-plan);
+  border-radius: var(--rayon);
+  padding: 18px 18px;
+  text-decoration: none;
+  color: var(--texte);
+  box-shadow: var(--ombre);
+  transition: transform 0.1s ease, border-color 0.15s ease;
+}
+.carte-jeu:active { transform: scale(0.99); }
+.carte-jeu:hover { border-left-color: var(--orange-mesure); }
+
+.carte-jeu .icone {
+  font-family: var(--police-tech);
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--bleu-plan);
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  border: 2px solid var(--bleu-plan);
+  border-radius: var(--rayon);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.carte-jeu .texte h3 {
+  margin: 0 0 3px;
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.carte-jeu .texte p {
+  margin: 0;
+  font-size: 16px;
+  color: var(--texte-att);
+}
+
+.carte-jeu.desactivee {
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.carte-jeu.desactivee .icone {
+  border-color: var(--trait-grille);
+  color: var(--texte-att);
+}
+
+.etiquette-bientot {
+  font-family: var(--police-tech);
+  font-size: 11px;
+  text-transform: uppercase;
+  background: var(--papier);
+  color: var(--texte-att);
+  border: 1px solid var(--trait-grille);
+  border-radius: 3px;
+  padding: 2px 6px;
+  margin-left: 8px;
+}
+
+@media (max-width: 400px) {
+  body { font-size: 20px; }
+  .entete h1 { font-size: 28px; }
+}
+
+
+/* ==========================================================
+   Écran de jeu — Speed Calcul (et jeux suivants)
+   ========================================================== */
+
+body.jeu {
+  align-items: flex-start;
+  padding: 0;
+  display: block;
+}
+
+.jeu-enveloppe {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 20px 20px 40px;
+}
+
+.jeu-barre-haut {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.bouton-retour {
+  font-family: var(--police-corps);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--texte-att);
+  background: transparent;
+  border: 1px solid var(--trait-grille);
+  border-radius: var(--rayon);
+  padding: 8px 14px;
+  text-decoration: none;
+}
+
+.badge-niveau {
+  font-family: var(--police-tech);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--bleu-plan-fonce);
+  background: var(--papier);
+  border: 1px solid var(--trait-grille);
+  border-radius: var(--rayon);
+  padding: 6px 12px;
+}
+
+.compteur-question {
+  font-family: var(--police-tech);
+  font-size: 13px;
+  color: var(--texte-att);
+}
+
+.barre-progression {
+  width: 100%;
+  height: 8px;
+  background: var(--trait-grille);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 24px;
+}
+
+.barre-progression-remplissage {
+  height: 100%;
+  background: var(--orange-mesure);
+  width: 100%;
+  transition: width 0.1s linear, background 0.2s ease;
+}
+
+.barre-progression-remplissage.urgence {
+  background: var(--erreur);
+}
+
+.carte-question {
+  background: var(--surface);
+  border: 1px solid var(--trait-grille);
+  border-radius: var(--rayon);
+  box-shadow: var(--ombre);
+  padding: 32px 20px;
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.equation {
+  font-family: var(--police-tech);
+  font-size: 42px;
+  font-weight: 600;
+  color: var(--bleu-plan-fonce);
+  letter-spacing: 0.02em;
+}
+
+.ecran-reponse-libre {
+  font-family: var(--police-tech);
+  font-size: 32px;
+  font-weight: 600;
+  color: #eaf1f7;
+  background: var(--bleu-plan-fonce);
+  border-radius: var(--rayon);
+  padding: 14px 16px;
+  min-height: 34px;
+  text-align: right;
+  margin: 20px 0;
+  letter-spacing: 0.04em;
+}
+
+.ecran-reponse-libre.vide::after {
+  content: "0";
+  opacity: 0.35;
+}
+
+.touche.valider {
+  grid-column: span 3;
+  background: var(--orange-mesure);
+  color: #fff;
+  border-color: var(--orange-mesure);
+}
+.touche.valider:disabled {
+  background: var(--trait-grille);
+  border-color: var(--trait-grille);
+  color: var(--texte-att);
+  cursor: not-allowed;
+}
+
+/* Écran de fin de partie */
+.ecran-fin {
+  text-align: center;
+  padding: 20px 4px;
+}
+
+.ecran-fin .score-geant {
+  font-family: var(--police-tech);
+  font-size: 64px;
+  font-weight: 700;
+  color: var(--bleu-plan-fonce);
+  margin: 12px 0 4px;
+}
+
+.ecran-fin .score-detail {
+  color: var(--texte-att);
+  font-size: 16px;
+  margin-bottom: 28px;
+}
+
+.ecran-fin .boutons-fin {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+
+/* ==========================================================
+   Écran de progression
+   ========================================================== */
+
+.onglets-jeux {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+  overflow-x: auto;
+}
+
+.onglet-jeu {
+  flex-shrink: 0;
+  font-family: var(--police-corps);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--texte-att);
+  background: var(--surface);
+  border: 1px solid var(--trait-grille);
+  border-radius: var(--rayon);
+  padding: 10px 16px;
+  cursor: pointer;
+}
+
+.onglet-jeu.actif {
+  background: var(--bleu-plan);
+  border-color: var(--bleu-plan);
+  color: #fff;
+}
+
+.carte-graphique {
+  background: var(--surface);
+  border: 1px solid var(--trait-grille);
+  border-radius: var(--rayon);
+  box-shadow: var(--ombre);
+  padding: 20px 16px;
+  margin-bottom: 20px;
+}
+
+.carte-graphique canvas {
+  max-height: 260px;
+}
+
+.message-vide {
+  text-align: center;
+  color: var(--texte-att);
+  font-size: 15px;
+  padding: 30px 10px;
+}
+
+.grille-stats-detail {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.grille-stats-detail .stat-carte {
+  background: var(--surface);
+  border: 1px solid var(--trait-grille);
+  border-left: 3px solid var(--orange-mesure);
+  border-radius: var(--rayon);
+  padding: 14px 10px;
+  text-align: center;
+}
+
+.grille-stats-detail .stat-carte .valeur {
+  font-family: var(--police-tech);
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--bleu-plan-fonce);
+  display: block;
+}
+
+.grille-stats-detail .stat-carte .etiquette {
+  font-size: 11px;
+  color: var(--texte-att);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  display: block;
+  margin-top: 4px;
+}
+
+/* ==========================================================
+   Jeu — Mémoire
+   ========================================================== */
+
+.message-etat {
+  text-align: center;
+  color: var(--texte-att);
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0 0 16px;
+  min-height: 22px;
+}
+
+.grand-chiffre {
+  font-family: var(--police-tech);
+  font-size: 72px;
+  font-weight: 700;
+  color: var(--bleu-plan-fonce);
+  min-height: 100px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Version compacte de l'affichage à points, pour les séquences longues */
+.affichage-pin.compact {
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.affichage-pin.compact .chiffre-pin {
+  width: 34px;
+  height: 44px;
+  font-size: 20px;
+}
+
+
+/* ==========================================================
+   Jeu — Génie Civil
+   ========================================================== */
+
+.carte-enonce {
+  text-align: left;
+  padding: 26px 22px;
+}
+
+.enonce {
+  font-size: 19px;
+  line-height: 1.5;
+  color: var(--texte);
+  margin: 0 0 18px;
+}
+
+.unite-reponse {
+  text-align: right;
+  font-family: var(--police-tech);
+  font-size: 14px;
+  color: var(--texte-att);
+  margin: 6px 0 0;
+}
+
+/* Le clavier de ce jeu a 13 touches (chiffres + virgule + effacer + valider) */
+.clavier-gc {
+  grid-template-columns: repeat(3, 1fr);
+}
+

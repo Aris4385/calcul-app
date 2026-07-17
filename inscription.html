@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculus — Créer un compte</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="manifest" href="manifest.json" />
+<meta name="theme-color" content="#1f4e79" />
+</head>
+<body>
+
+  <div class="page">
+    <div class="carte">
+      <div class="repere-bg"></div>
+      <div class="repere-bd"></div>
+
+      <div class="entete">
+        <p class="eyebrow">Nouveau compte</p>
+        <h1 id="titre-etape">Ton nom</h1>
+        <p id="sous-titre">Comment veux-tu qu'on t'appelle ?</p>
+      </div>
+
+      <div id="message" class="message"></div>
+
+      <!-- Étape 1 : nom -->
+      <div id="etape-nom">
+        <input type="text" id="champ-nom" autocomplete="off" placeholder="Ex : Kodjo" />
+        <button class="bouton-principal" id="bouton-suivant-nom">Continuer</button>
+      </div>
+
+      <!-- Étape 2 : choisir un PIN -->
+      <div id="etape-pin" style="display:none;">
+        <div id="affichage-pin" class="affichage-pin"></div>
+        <div id="clavier" class="clavier"></div>
+      </div>
+
+      <!-- Étape 3 : confirmer le PIN -->
+      <div id="etape-confirmation" style="display:none;">
+        <div id="affichage-confirmation" class="affichage-pin"></div>
+        <div id="clavier-confirmation" class="clavier"></div>
+      </div>
+
+      <a href="index.html" class="lien-secondaire">Déjà un compte ? Se connecter</a>
+
+      <div class="reglette">
+        <span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+  <script src="js/core/supabase-config.js"></script>
+  <script src="js/core/keypad.js"></script>
+  <script src="js/core/auth.js"></script>
+  <script>
+    const titreEtape = document.getElementById("titre-etape");
+    const sousTitre = document.getElementById("sous-titre");
+    const messageEl = document.getElementById("message");
+
+    const etapeNom = document.getElementById("etape-nom");
+    const etapePin = document.getElementById("etape-pin");
+    const etapeConfirmation = document.getElementById("etape-confirmation");
+
+    const champNom = document.getElementById("champ-nom");
+    const boutonSuivantNom = document.getElementById("bouton-suivant-nom");
+
+    let nomChoisi = "";
+    let pinChoisi = "";
+
+    function afficherMessage(texte, type) {
+      messageEl.textContent = texte;
+      messageEl.className = "message visible " + type;
+    }
+    function masquerMessage() {
+      messageEl.className = "message";
+    }
+
+    // --- Étape 1 : nom ---
+    boutonSuivantNom.addEventListener("click", () => {
+      masquerMessage();
+      if (champNom.value.trim().length < 2) {
+        afficherMessage("Le nom doit contenir au moins 2 lettres.", "erreur");
+        return;
+      }
+      nomChoisi = champNom.value.trim();
+
+      etapeNom.style.display = "none";
+      etapePin.style.display = "block";
+      titreEtape.textContent = "Choisis ton code";
+      sousTitre.textContent = "4 chiffres, faciles à retenir";
+    });
+
+    // --- Étape 2 : choix du PIN ---
+    const clavierPin = new Clavier({
+      conteneurAffichage: document.getElementById("affichage-pin"),
+      conteneurTouches: document.getElementById("clavier"),
+      longueur: 4,
+      surComplet: (pin) => {
+        pinChoisi = pin;
+        etapePin.style.display = "none";
+        etapeConfirmation.style.display = "block";
+        titreEtape.textContent = "Confirme ton code";
+        sousTitre.textContent = "Retape les mêmes 4 chiffres";
+      },
+    });
+
+    // --- Étape 3 : confirmation du PIN ---
+    const clavierConfirmation = new Clavier({
+      conteneurAffichage: document.getElementById("affichage-confirmation"),
+      conteneurTouches: document.getElementById("clavier-confirmation"),
+      longueur: 4,
+      surComplet: async (pinConfirme) => {
+        masquerMessage();
+
+        if (pinConfirme !== pinChoisi) {
+          afficherMessage("Les deux codes ne correspondent pas. Recommence.", "erreur");
+          clavierConfirmation.reinitialiser();
+          return;
+        }
+
+        afficherMessage("Création du compte...", "succes");
+
+        const resultat = await inscrire(nomChoisi, pinChoisi);
+
+        if (resultat.succes) {
+          afficherMessage("Compte créé !", "succes");
+          window.location.href = "accueil.html";
+        } else {
+          afficherMessage(resultat.message, "erreur");
+          // On repart de l'étape du choix du PIN
+          etapeConfirmation.style.display = "none";
+          etapePin.style.display = "block";
+          titreEtape.textContent = "Choisis ton code";
+          sousTitre.textContent = "4 chiffres, faciles à retenir";
+          clavierPin.reinitialiser();
+          clavierConfirmation.reinitialiser();
+        }
+      },
+    });
+
+    if (utilisateurConnecte()) {
+      window.location.href = "accueil.html";
+    }
+  </script>
+  <script src="js/core/pwa.js"></script>
+
+</body>
+</html>

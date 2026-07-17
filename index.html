@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculus — Connexion</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="manifest" href="manifest.json" />
+<meta name="theme-color" content="#1f4e79" />
+</head>
+<body>
+
+  <div class="page">
+    <div class="carte">
+      <div class="repere-bg"></div>
+      <div class="repere-bd"></div>
+
+      <div class="entete">
+        <p class="eyebrow">Entraînement mental</p>
+        <h1>Calculus</h1>
+        <p>Connecte-toi pour continuer ta progression</p>
+      </div>
+
+      <div id="message" class="message"></div>
+
+      <label for="champ-nom">Ton nom</label>
+      <input type="text" id="champ-nom" autocomplete="off" placeholder="Ex : Kodjo" />
+
+      <label>Ton code à 4 chiffres</label>
+      <div id="affichage-pin" class="affichage-pin"></div>
+      <div id="clavier" class="clavier"></div>
+
+      <button class="bouton-principal" id="bouton-connexion">Se connecter</button>
+
+      <a href="inscription.html" class="lien-secondaire">Pas encore de compte ? Crée-en un</a>
+
+      <div class="reglette">
+        <span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+  <script src="js/core/supabase-config.js"></script>
+  <script src="js/core/keypad.js"></script>
+  <script src="js/core/auth.js"></script>
+  <script>
+    const champNom = document.getElementById("champ-nom");
+    const boutonConnexion = document.getElementById("bouton-connexion");
+    const messageEl = document.getElementById("message");
+
+    const clavier = new Clavier({
+      conteneurAffichage: document.getElementById("affichage-pin"),
+      conteneurTouches: document.getElementById("clavier"),
+      longueur: 4,
+    });
+
+    function afficherMessage(texte, type) {
+      messageEl.textContent = texte;
+      messageEl.className = "message visible " + type;
+    }
+
+    function masquerMessage() {
+      messageEl.className = "message";
+    }
+
+    async function tenterConnexion() {
+      masquerMessage();
+
+      if (!champNom.value.trim()) {
+        afficherMessage("Entre ton nom d'abord.", "erreur");
+        return;
+      }
+      if (clavier.valeur.length !== 4) {
+        afficherMessage("Entre les 4 chiffres de ton code.", "erreur");
+        return;
+      }
+
+      boutonConnexion.disabled = true;
+      boutonConnexion.textContent = "Connexion...";
+
+      const resultat = await connecter(champNom.value, clavier.valeur);
+
+      if (resultat.succes) {
+        afficherMessage("Connexion réussie !", "succes");
+        window.location.href = "accueil.html";
+      } else {
+        afficherMessage(resultat.message, "erreur");
+        clavier.reinitialiser();
+        boutonConnexion.disabled = false;
+        boutonConnexion.textContent = "Se connecter";
+      }
+    }
+
+    boutonConnexion.addEventListener("click", tenterConnexion);
+
+    // Si déjà connecté, on saute directement à l'accueil
+    if (utilisateurConnecte()) {
+      window.location.href = "accueil.html";
+    }
+  </script>
+  <script src="js/core/pwa.js"></script>
+
+</body>
+</html>

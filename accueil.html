@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculus — Accueil</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="manifest" href="manifest.json" />
+<meta name="theme-color" content="#1f4e79" />
+</head>
+<body class="accueil">
+
+  <div class="enveloppe">
+
+    <div class="barre-haut">
+      <div class="marque">Calcul<span>us</span></div>
+      <button class="bouton-deconnexion" id="bouton-deconnexion">Déconnexion</button>
+    </div>
+
+    <h1 class="salutation">
+      Bonjour, <span id="nom-utilisateur">...</span>
+      <span class="date-jour" id="date-jour"></span>
+    </h1>
+
+    <div class="resume">
+      <div class="stat">
+        <span class="valeur" id="stat-parties">–</span>
+        <span class="etiquette">Parties jouées</span>
+      </div>
+      <div class="stat">
+        <span class="valeur" id="stat-meilleur-score">–</span>
+        <span class="etiquette">Meilleur score</span>
+      </div>
+      <div class="stat">
+        <span class="valeur" id="stat-jours">–</span>
+        <span class="etiquette">Jours actifs</span>
+      </div>
+    </div>
+    <a href="progression.html" class="lien-secondaire" style="margin-bottom:24px;">Voir ma progression détaillée →</a>
+
+    <p class="section-titre">Exercices</p>
+
+    <div class="grille-jeux">
+      <a href="jeu-speed-calcul.html" class="carte-jeu">
+        <div class="icone">+−</div>
+        <div class="texte">
+          <h3>Speed Calcul</h3>
+          <p>Calcul mental chronométré, difficulté qui s'adapte</p>
+        </div>
+      </a>
+
+      <a href="jeu-memoire.html" class="carte-jeu">
+        <div class="icone">●●●</div>
+        <div class="texte">
+          <h3>Mémoire</h3>
+          <p>Retiens et restitue des séquences de chiffres</p>
+        </div>
+      </a>
+
+      <a href="jeu-genie-civil.html" class="carte-jeu">
+        <div class="icone">⏢</div>
+        <div class="texte">
+          <h3>Génie Civil</h3>
+          <p>Problèmes concrets de chantier à résoudre</p>
+        </div>
+      </a>
+    </div>
+
+  </div>
+
+  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+  <script src="js/core/supabase-config.js"></script>
+  <script src="js/core/auth.js"></script>
+  <script src="js/ui/accueil.js"></script>
+  <script src="js/core/pwa.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculus — Génie Civil</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="manifest" href="manifest.json" />
+<meta name="theme-color" content="#1f4e79" />
+</head>
+<body class="jeu">
+
+  <div class="jeu-enveloppe">
+
+    <div class="jeu-barre-haut">
+      <a href="accueil.html" class="bouton-retour">← Accueil</a>
+      <span class="badge-niveau" id="badge-niveau">Niveau –</span>
+    </div>
+
+    <!-- Écran de jeu -->
+    <div id="zone-jeu">
+      <div class="compteur-question" id="compteur-question" style="margin-bottom:10px;"></div>
+
+      <div class="carte-question carte-enonce">
+        <p class="enonce" id="enonce">...</p>
+        <div class="ecran-reponse-libre vide" id="ecran-reponse"></div>
+        <p class="unite-reponse" id="unite-reponse"></p>
+      </div>
+
+      <div class="clavier clavier-gc" id="clavier-reponse"></div>
+    </div>
+
+    <!-- Écran de fin de partie -->
+    <div id="zone-fin" class="ecran-fin" style="display:none;">
+      <p class="section-titre" style="text-align:center;">Partie terminée</p>
+      <div class="score-geant" id="score-final">–</div>
+      <p class="score-detail" id="score-detail"></p>
+
+      <div class="boutons-fin">
+        <button class="bouton-principal" id="bouton-rejouer">Rejouer</button>
+        <a href="accueil.html" class="lien-secondaire">Retour à l'accueil</a>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+  <script src="js/core/supabase-config.js"></script>
+  <script src="js/core/auth.js"></script>
+  <script src="js/core/moteur-difficulte.js"></script>
+  <script src="js/games/genie-civil.js"></script>
+  <script src="js/core/pwa.js"></script>
+
+</body>
+</html>
